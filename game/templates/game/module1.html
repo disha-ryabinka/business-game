@@ -1,0 +1,105 @@
+{% extends "game/base.html" %}
+
+{% block header %}💡 Шаг 1: Выбери идею{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <div class="progress">
+        <div class="progress-bar bg-success" style="width: 33%" id="progressBar">1/3</div>
+    </div>
+    <p class="text-muted">Какую идею для приложения выберешь?</p>
+</div>
+
+<!-- Карточки идей -->
+<div id="ideasContainer">
+    <div class="option-card" id="idea-game" data-idea="game" onclick="selectIdea('game')">
+        <div style="display: flex; align-items: center;">
+            <div style="font-size: 3em; margin-right: 15px;">🎮</div>
+            <div>
+                <h4 style="margin-bottom: 5px;">Игровое приложение</h4>
+                <p style="color: #666; margin-bottom: 5px;">Много пользователей, но сложно</p>
+                <span class="badge bg-success">+50 очков</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="option-card" id="idea-education" data-idea="education" onclick="selectIdea('education')">
+        <div style="display: flex; align-items: center;">
+            <div style="font-size: 3em; margin-right: 15px;">📚</div>
+            <div>
+                <h4 style="margin-bottom: 5px;">Образовательное приложение</h4>
+                <p style="color: #666; margin-bottom: 5px;">Стабильный доход, но медленно</p>
+                <span class="badge bg-warning">+40 очков</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="option-card" id="idea-shop" data-idea="shop" onclick="selectIdea('shop')">
+        <div style="display: flex; align-items: center;">
+            <div style="font-size: 3em; margin-right: 15px;">🛍️</div>
+            <div>
+                <h4 style="margin-bottom: 5px;">Приложение для покупок</h4>
+                <p style="color: #666; margin-bottom: 5px;">Быстрые деньги, но конкуренты</p>
+                <span class="badge bg-info">+30 очков</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Кнопка далее (показывается после выбора) -->
+<div style="text-align: center; margin-top: 30px; display: none;" id="nextButtonContainer">
+    <button class="btn btn-game" onclick="goToModule2()" id="nextButton">
+        Дальше → Модуль 2
+    </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedIdea = null;
+    
+    function selectIdea(idea) {
+        // Убираем выделение со всех
+        document.querySelectorAll('.option-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        // Выделяем выбранную
+        const selectedElement = document.getElementById(`idea-${idea}`);
+        if (selectedElement) {
+            selectedElement.classList.add('selected');
+        }
+        
+        selectedIdea = idea;
+        
+        // Показываем контейнер с кнопкой
+        const nextButtonContainer = document.getElementById('nextButtonContainer');
+        if (nextButtonContainer) {
+            nextButtonContainer.style.display = 'block';
+        }
+        
+        // Сохраняем на сервере
+        $.ajax({
+            url: '/api/save-idea/',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({idea: idea}),
+            success: function(response) {
+                console.log('Идея сохранена:', response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Ошибка при сохранении:', error);
+            }
+        });
+    }
+    
+    function goToModule2() {
+        if (selectedIdea) {
+            console.log('Переход на модуль 2');
+            window.location.href = '/module2/';
+        } else {
+            alert('Сначала выбери идею!');
+        }
+    }
+</script>
+{% endblock %}

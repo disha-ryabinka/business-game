@@ -1,0 +1,235 @@
+{% extends "game/base.html" %}
+
+{% block header %}🔧 Шаг 2: Выбери технологии{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <div class="progress">
+        <div class="progress-bar bg-success" style="width: 66%" id="progressBar">2/3</div>
+    </div>
+    <p class="text-muted">Из каких технологий соберём приложение?</p>
+</div>
+
+<!-- Язык программирования -->
+<h5 style="color: #333; margin: 20px 0 10px;">1. Язык программирования</h5>
+<div class="option-card" id="lang-python" data-lang="python" onclick="selectLang('python')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">🐍</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">Python</h5>
+            <p style="color: #666; margin-bottom: 0;">Просто, быстро, для начинающих</p>
+        </div>
+    </div>
+</div>
+
+<div class="option-card" id="lang-java" data-lang="java" onclick="selectLang('java')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">☕</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">Java</h5>
+            <p style="color: #666; margin-bottom: 0;">Сложно, но мощно и надёжно</p>
+        </div>
+    </div>
+</div>
+
+<div class="option-card" id="lang-javascript" data-lang="javascript" onclick="selectLang('javascript')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">🟨</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">JavaScript</h5>
+            <p style="color: #666; margin-bottom: 0;">Универсально, всё в одном</p>
+        </div>
+    </div>
+</div>
+
+<!-- База данных -->
+<h5 style="color: #333; margin: 30px 0 10px;">2. База данных</h5>
+<div class="option-card" id="db-mysql" data-db="mysql" onclick="selectDb('mysql')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">🗄️</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">MySQL</h5>
+            <p style="color: #666; margin-bottom: 0;">Надёжно, классика</p>
+        </div>
+    </div>
+</div>
+
+<div class="option-card" id="db-mongodb" data-db="mongodb" onclick="selectDb('mongodb')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">📦</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">MongoDB</h5>
+            <p style="color: #666; margin-bottom: 0;">Гибко, быстро, для любых данных</p>
+        </div>
+    </div>
+</div>
+
+<!-- Дизайн -->
+<h5 style="color: #333; margin: 30px 0 10px;">3. Дизайн</h5>
+<div class="option-card" id="design-simple" data-design="simple" onclick="selectDesign('simple')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">🎨</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">Простой дизайн</h5>
+            <p style="color: #666; margin-bottom: 0;">Быстро, дёшево, сердито</p>
+        </div>
+    </div>
+</div>
+
+<div class="option-card" id="design-fancy" data-design="fancy" onclick="selectDesign('fancy')">
+    <div style="display: flex; align-items: center;">
+        <div style="font-size: 2.5em; margin-right: 15px;">✨</div>
+        <div>
+            <h5 style="margin-bottom: 5px;">Красивый дизайн</h5>
+            <p style="color: #666; margin-bottom: 0;">Пользователям нравится, но дольше</p>
+        </div>
+    </div>
+</div>
+
+<!-- Характеристики -->
+<div style="background: #f8f9fa; border-radius: 15px; padding: 20px; margin: 30px 0;">
+    <h5 style="color: #333;">📊 Твой стек технологий:</h5>
+    <div style="display: flex; justify-content: space-around; margin: 20px 0;">
+        <div style="text-align: center;">
+            <div style="font-size: 2em;">🚀</div>
+            <div id="speedValue" style="font-size: 1.5em; font-weight: bold;">0/3</div>
+            <div style="color: #666;">Скорость</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 2em;">💪</div>
+            <div id="reliabilityValue" style="font-size: 1.5em; font-weight: bold;">0/3</div>
+            <div style="color: #666;">Надёжность</div>
+        </div>
+    </div>
+    <div id="bonusInfo" style="color: #28a745; text-align: center; font-weight: bold;"></div>
+</div>
+
+<!-- Кнопка далее -->
+<div style="text-align: center; margin-top: 20px;">
+    <button class="btn btn-game" onclick="saveAndContinue()" id="nextButton" disabled>
+        Дальше → Модуль 3
+    </button>
+</div>
+
+<script>
+// Для отладки - пишем в консоль
+console.log('Скрипт загружен!');
+
+let selectedLang = null;
+let selectedDb = null;
+let selectedDesign = null;
+
+function selectLang(lang) {
+    console.log('Выбран язык:', lang);
+    document.querySelectorAll('[data-lang]').forEach(el => {
+        el.classList.remove('selected');
+    });
+    document.getElementById(`lang-${lang}`).classList.add('selected');
+    selectedLang = lang;
+    checkSelection();
+    updateStats();
+}
+
+function selectDb(db) {
+    console.log('Выбрана БД:', db);
+    document.querySelectorAll('[data-db]').forEach(el => {
+        el.classList.remove('selected');
+    });
+    document.getElementById(`db-${db}`).classList.add('selected');
+    selectedDb = db;
+    checkSelection();
+    updateStats();
+}
+
+function selectDesign(design) {
+    console.log('Выбран дизайн:', design);
+    document.querySelectorAll('[data-design]').forEach(el => {
+        el.classList.remove('selected');
+    });
+    document.getElementById(`design-${design}`).classList.add('selected');
+    selectedDesign = design;
+    checkSelection();
+    updateStats();
+}
+
+function checkSelection() {
+    console.log('Проверка выбора:', selectedLang, selectedDb, selectedDesign);
+    const nextButton = document.getElementById('nextButton');
+    if (selectedLang && selectedDb && selectedDesign) {
+        console.log('Все выбрано! Разблокируем кнопку');
+        nextButton.disabled = false;
+    } else {
+        console.log('Не все выбрано, кнопка заблокирована');
+        nextButton.disabled = true;
+    }
+}
+
+function updateStats() {
+    console.log('Обновление статистики');
+    let speed = 2;
+    let reliability = 2;
+    let bonus = '';
+    
+    if (selectedLang === 'python' && selectedDb === 'mongodb') {
+        speed = 3;
+        bonus = '🔥 Python + MongoDB = максимальная скорость!';
+    }
+    else if (selectedLang === 'java' && selectedDb === 'mysql') {
+        reliability = 3;
+        bonus = '💪 Java + MySQL = максимальная надёжность!';
+    }
+    else if (selectedLang === 'javascript' && selectedDb === 'mongodb') {
+        speed = 3;
+        reliability = 2;
+        bonus = '✨ JavaScript + MongoDB = универсально и быстро!';
+    }
+    
+    if (selectedDesign === 'fancy') {
+        bonus += ' + дизайн привлекает пользователей';
+    }
+    
+    document.getElementById('speedValue').textContent = speed + '/3';
+    document.getElementById('reliabilityValue').textContent = reliability + '/3';
+    document.getElementById('bonusInfo').textContent = bonus;
+}
+
+function saveAndContinue() {
+    console.log('Попытка перехода, выбранное:', selectedLang, selectedDb, selectedDesign);
+    
+    if (!selectedLang || !selectedDb || !selectedDesign) {
+        alert('Выбери все технологии!');
+        return;
+    }
+    
+    // Блокируем кнопку, чтобы не нажали дважды
+    const btn = document.getElementById('nextButton');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Сохраняем...';
+    
+    console.log('Отправка данных на сервер...');
+    
+    $.ajax({
+        url: '/api/save-tech/',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            lang: selectedLang,
+            db: selectedDb,
+            design: selectedDesign
+        }),
+        success: function(response) {
+            console.log('Успех! Переходим на модуль 3');
+            window.location.href = '/module3/';
+        },
+        error: function(xhr, status, error) {
+            console.error('Ошибка:', error);
+            console.error('Статус:', status);
+            console.error('Ответ сервера:', xhr.responseText);
+            alert('Ошибка при сохранении. Попробуй ещё раз.');
+            btn.disabled = false;
+            btn.innerHTML = 'Дальше → Модуль 3';
+        }
+    });
+}
+</script>
+{% endblock %}

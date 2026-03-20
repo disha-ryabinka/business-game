@@ -1,0 +1,86 @@
+{% extends "game/base.html" %}
+
+{% block header %}🚀 Инженер-программист{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <!-- Логотип специальности -->
+    <div style="font-size: 4em; margin: 10px 0;">💻📊</div>
+    
+    <!-- Название специальности -->
+    <h2 style="color: #333; font-size: 1.3em; margin-bottom: 15px;">
+        Информационные системы и технологии<br>
+        <small style="font-size: 0.8em; color: #666;">в бизнес-менеджменте</small>
+    </h2>
+    
+    <!-- Краткое описание -->
+    <div style="background: #f8f9fa; border-radius: 15px; padding: 15px; margin: 20px 0; text-align: left;">
+        <p style="margin: 5px 0; color: #333;">
+            <span style="color: #667eea;">💡</span> Кто это? 
+            <span style="color: #666;">«Гибрид» программиста и бизнес-аналитика</span>
+        </p>
+        <p style="margin: 5px 0; color: #333;">
+            <span style="color: #667eea;">🎯</span> Что делает? 
+            <span style="color: #666;">Создаёт IT-решения для бизнеса</span>
+        </p>
+        <p style="margin: 5px 0; color: #333;">
+            <span style="color: #667eea;">🏢</span> Где работает? 
+            <span style="color: #666;">Банки, IT-компании, производство</span>
+        </p>
+    </div>
+    
+    <!-- Инструкция к игре -->
+    <div style="background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%); border-radius: 15px; padding: 15px; margin: 20px 0; text-align: left;">
+        <h5 style="color: #333; margin-bottom: 10px;">🎮 Как играть:</h5>
+        
+        <div style="display: flex; align-items: center; margin: 10px 0;">
+            <span style="background: #667eea; color: white; width: 25px; height: 25px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px;">1</span>
+            <span style="color: #333;"><strong>Выбери идею</strong> — какое приложение будешь делать</span>
+        </div>
+        
+        <div style="display: flex; align-items: center; margin: 10px 0;">
+            <span style="background: #667eea; color: white; width: 25px; height: 25px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px;">2</span>
+            <span style="color: #333;"><strong>Собери технологии</strong> — язык, базу данных, дизайн</span>
+        </div>
+        
+        <div style="display: flex; align-items: center; margin: 10px 0;">
+            <span style="background: #667eea; color: white; width: 25px; height: 25px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px;">3</span>
+            <span style="color: #333;"><strong>Управляй приложением</strong> — делай 3 хода и зарабатывай</span>
+        </div>
+        
+        <div style="background: white; border-radius: 10px; padding: 10px; margin-top: 15px;">
+            <p style="margin: 5px 0; color: #333; font-size: 0.9em;">
+                <span style="color: #28a745;">💰 Цель:</span> Накопить $1000 за 3 хода
+            </p>
+            <p style="margin: 5px 0; color: #333; font-size: 0.9em;">
+                <span style="color: #dc3545;">⚠️ Важно:</span> Следи за бюджетом и счастьем пользователей!
+            </p>
+        </div>
+    </div>
+    
+    <!-- Кнопка старта -->
+    <div class="d-grid gap-3">
+        <a href="/module1/" class="btn btn-game" style="font-size: 1.3em; padding: 20px;">
+            <i class="bi bi-lightbulb"></i> Начать игру
+        </a>
+        
+        <!-- Теги -->
+        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;">
+            <span class="badge-custom">🎓 Бакалавр</span>
+            <span class="badge-custom">💻 Инженер-программист</span>
+            <span class="badge-custom">📊 Бизнес-менеджмент</span>
+            <span class="badge-custom">⏱️ 5 минут</span>
+        </div>
+        
+        <!-- Доп информация -->
+        <div style="margin-top: 20px; font-size: 0.9em; color: #666;">
+            <p>Хочешь создавать IT-решения для бизнеса?<br>
+            Эта специальность для тебя!</p>
+            <p style="font-size: 0.8em;">
+                <span style="font-size: 1.4em;">🚂</span> 
+                БелГУТ, Факультет экономики и бизнес-технологий
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

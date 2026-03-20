@@ -1,0 +1,293 @@
+{% extends "game/base.html" %}
+
+{% block header %}💰 Шаг 3: Запусти и заработай{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <div class="progress">
+        <div class="progress-bar bg-success" style="width: 100%" id="progressBar">3/3</div>
+    </div>
+    <p class="text-muted">Осталось действий: <span id="actionsLeft">3</span></p>
+</div>
+
+<!-- Статистика -->
+<div style="display: flex; justify-content: space-around; margin: 30px 0;">
+    <div style="text-align: center;">
+        <div style="font-size: 2em;">👥</div>
+        <div id="users" style="font-size: 1.8em; font-weight: bold;">100</div>
+        <div style="color: #666;">Пользователи</div>
+    </div>
+    <div style="text-align: center;">
+        <div style="font-size: 2em;">💰</div>
+        <div id="money" style="font-size: 1.8em; font-weight: bold;">$0</div>
+        <div style="color: #666;">Деньги</div>
+    </div>
+    <div style="text-align: center;">
+        <div style="font-size: 2em;">😊</div>
+        <div id="happiness" style="font-size: 1.8em; font-weight: bold;">😊😊😊</div>
+        <div style="color: #666;">Счастье</div>
+    </div>
+</div>
+
+<!-- Ход -->
+<div style="text-align: center; margin-bottom: 15px;">
+    <span class="badge bg-primary" style="font-size: 1.1em; padding: 8px 20px;">
+        Ход <span id="currentAction">1</span> из 3
+    </span>
+</div>
+
+<!-- Подсказки стратегии -->
+<div style="background: #f8f9fa; border-radius: 10px; padding: 10px; margin: 20px 0; font-size: 0.9em;">
+    <p style="margin: 5px 0;"><span style="color: #dc3545;">⚠️</span> Без денег не чини баги</p>
+</div>
+
+<!-- Подсказка -->
+<div id="hintBox" class="alert alert-info" style="display: none;"></div>
+
+<!-- Кнопки действий -->
+<div class="d-grid gap-3" id="actionButtons">
+    <button class="btn btn-game" onclick="doAction('ads')" id="btnAds">
+        📢 Реклама
+        <small class="d-block" style="font-size: 0.8em;">+50 👥, -1 😊, -$30</small>
+    </button>
+    
+    <button class="btn btn-game" onclick="doAction('fix')" id="btnFix">
+        🔧 Исправить баги
+        <small class="d-block" style="font-size: 0.8em;">+1 😊, -$50</small>
+    </button>
+    
+    <button class="btn btn-game" onclick="doAction('profit')" id="btnProfit">
+        💰 Собрать прибыль
+        <small class="d-block" style="font-size: 0.8em;">💰 = 👥 × 😊</small>
+    </button>
+</div>
+
+<!-- Сообщения -->
+<div id="messageArea" style="margin-top: 20px; min-height: 50px;"></div>
+
+<!-- Экран результата (скрыт) -->
+<div id="resultScreen" style="display: none; text-align: center;">
+    <div id="resultMessage" style="font-size: 1.5em; margin: 30px 0;"></div>
+    <div id="resultMemeContainer" style="margin: 20px auto; min-height: 200px; text-align: center; display: flex; justify-content: center; align-items: center;">
+        <img id="resultMeme" src="" style="max-width: 100%; max-height: 400px; border-radius: 15px; display: none; margin: 0 auto; object-fit: contain;">
+        <div id="memeFallback" style="font-size: 5em; display: none; text-align: center;">🎉</div>
+    </div>
+    <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn btn-game" onclick="location.href='/module1/'">
+            🔄 Играть снова
+        </button>
+        <button class="btn btn-game" onclick="location.href='/'">
+            🏠 На главную
+        </button>
+    </div>
+</div>
+
+<script>
+// Функция для отладки
+function debug(message) {
+    console.log('🔍 ' + message);
+}
+
+debug('Скрипт module3 загружен');
+
+let gameOver = false;
+
+// Загружаем начальное состояние с сервера
+function loadInitialState() {
+    debug('Загрузка начального состояния...');
+    $.ajax({
+        url: '/api/get-initial-state/',
+        method: 'GET',
+        success: function(response) {
+            debug('Начальное состояние получено: ' + JSON.stringify(response));
+            if (response.success) {
+                document.getElementById('users').textContent = response.users;
+                document.getElementById('money').textContent = '$' + response.money;
+                
+                let happinessText = '';
+                for (let i = 0; i < response.happiness; i++) {
+                    happinessText += '😊';
+                }
+                document.getElementById('happiness').textContent = happinessText;
+                
+                // Проверяем бюджет для кнопки fix
+                if (response.money < 50) {
+                    document.getElementById('btnFix').disabled = true;
+                } else {
+                    document.getElementById('btnFix').disabled = false;
+                }
+                
+                // Проверяем бюджет для рекламы
+                if (response.money < 30) {
+                    document.getElementById('btnAds').disabled = true;
+                } else {
+                    document.getElementById('btnAds').disabled = false;
+                }
+                
+                // Сбрасываем счётчики на клиенте
+                document.getElementById('actionsLeft').textContent = '3';
+                document.getElementById('currentAction').textContent = '0';
+                gameOver = false;
+                
+                debug('Начальное состояние применено');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('❌ Ошибка загрузки начального состояния:', error);
+        }
+    });
+}
+
+// При загрузке страницы просто загружаем состояние
+loadInitialState();
+
+function showHint(message) {
+    const hintBox = document.getElementById('hintBox');
+    hintBox.style.display = 'block';
+    hintBox.innerHTML = message;
+    setTimeout(() => {
+        hintBox.style.display = 'none';
+    }, 3000);
+}
+
+function doAction(action) {
+    debug('Действие: ' + action);
+    
+    if (gameOver) {
+        debug('Игра уже закончена');
+        return;
+    }
+    
+    // Блокируем кнопки на время запроса
+    document.querySelectorAll('#actionButtons button').forEach(btn => {
+        btn.disabled = true;
+    });
+    
+    debug('Отправка запроса на /api/run-business/');
+    
+    $.ajax({
+        url: '/api/run-business/',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({action: action}),
+        success: function(response) {
+            debug('Ответ получен: ' + JSON.stringify(response));
+            
+            if (!response.success) {
+                alert('Ошибка: ' + response.error);
+                return;
+            }
+            
+            // Обновляем статистику
+            document.getElementById('users').textContent = response.users;
+            document.getElementById('money').textContent = '$' + response.money;
+            
+            // Обновляем счастье
+            let happinessText = '';
+            for (let i = 0; i < response.happiness; i++) {
+                happinessText += '😊';
+            }
+            document.getElementById('happiness').textContent = happinessText;
+            
+            // Обновляем счётчик действий
+            document.getElementById('actionsLeft').textContent = response.actions_left;
+            
+            // Обновляем номер хода (исправлено!)
+            // actions_done = 3 - actions_left
+            const actionsDone = 3 - response.actions_left;
+            document.getElementById('currentAction').textContent = actionsDone;
+            
+            // Показываем сообщение
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="alert alert-info">${response.message}</div>`;
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 2000);
+            
+            // Проверяем бюджет для кнопок
+            if (response.money < 50) {
+                document.getElementById('btnFix').disabled = true;
+            } else {
+                document.getElementById('btnFix').disabled = false;
+            }
+            
+            if (response.money < 30) {
+                document.getElementById('btnAds').disabled = true;
+            } else {
+                document.getElementById('btnAds').disabled = false;
+            }
+            
+            // Profit всегда доступен
+            document.getElementById('btnProfit').disabled = false;
+            
+            // Если действия кончились - показываем результат
+            if (response.game_over) {
+                debug('Игра закончена!');
+                gameOver = true;
+                setTimeout(getFinalResult, 500);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('❌ Ошибка соединения:', error);
+            alert('Ошибка соединения с сервером');
+            
+            // Разблокируем кнопки
+            document.querySelectorAll('#actionButtons button').forEach(btn => {
+                btn.disabled = false;
+            });
+        }
+    });
+}
+
+function getFinalResult() {
+    debug('Получение финального результата');
+    
+    $.ajax({
+        url: '/api/final-result/',
+        method: 'POST',
+        success: function(response) {
+            debug('Финальный результат: ' + JSON.stringify(response));
+            
+            // Прячем игровые элементы
+            document.querySelector('.progress').style.display = 'none';
+            document.getElementById('actionButtons').style.display = 'none';
+            document.getElementById('messageArea').style.display = 'none';
+            document.querySelector('p.text-muted').style.display = 'none';
+            
+            // Определяем цвет сообщения
+            let color = '#dc3545';
+            if (response.result === 'win') color = '#28a745';
+            if (response.result === 'good') color = '#ffc107';
+            
+            // Показываем результат
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('resultMessage').innerHTML = 
+                `<h2 style="color: ${color}">${response.message}</h2>
+                 <p style="font-size: 1.5em; margin: 20px;">💰 $${response.money}</p>`;
+            
+            // Пробуем загрузить мем
+            const memeImg = document.getElementById('resultMeme');
+            const memeFallback = document.getElementById('memeFallback');
+            
+            memeImg.onload = function() {
+                memeImg.style.display = 'block';
+                memeFallback.style.display = 'none';
+            };
+            
+            memeImg.onerror = function() {
+                memeImg.style.display = 'none';
+                memeFallback.style.display = 'block';
+                if (response.result === 'win') memeFallback.innerHTML = '🏆🌟';
+                else if (response.result === 'good') memeFallback.innerHTML = '👍😊';
+                else memeFallback.innerHTML = '😅💻';
+            };
+            
+            memeImg.src = response.meme;
+        },
+        error: function(xhr, status, error) {
+            console.error('❌ Ошибка получения финального результата:', error);
+        }
+    });
+}
+</script>
+{% endblock %}
